@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "LivenessStep": {
+      "enum": [
+        "turn_head_left",
+        "turn_head_right",
+        "blink_twice",
+        "smile"
+      ],
+      "title": "LivenessStep",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "challenge_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Challenge Id",
+      "type": "string"
+    },
+    "completed_steps": {
+      "items": {
+        "$ref": "#/$defs/LivenessStep"
+      },
+      "title": "Completed Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "challenge_id",
+    "completed_steps"
+  ],
+  "title": "LivenessSubmission",
+  "type": "object"
+}

@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "ConsentStatus": {
+      "enum": [
+        "granted",
+        "denied",
+        "unclear",
+        "not_captured"
+      ],
+      "title": "ConsentStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "attempts_remaining": {
+      "title": "Attempts Remaining",
+      "type": "integer"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "needs_manual_review": {
+      "title": "Needs Manual Review",
+      "type": "boolean"
+    },
+    "status": {
+      "$ref": "#/$defs/ConsentStatus"
+    }
+  },
+  "required": [
+    "status",
+    "attempts",
+    "attempts_remaining",
+    "needs_manual_review",
+    "message"
+  ],
+  "title": "ConsentOutcome",
+  "type": "object"
+}

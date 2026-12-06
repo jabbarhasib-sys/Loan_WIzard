@@ -1,0 +1,1599 @@
+{
+  "$defs": {
+    "ApplicationStatus": {
+      "enum": [
+        "in_progress",
+        "recollecting",
+        "manual_review",
+        "offer_ready",
+        "offer_accepted",
+        "rejected",
+        "approved_for_offer",
+        "no_offer",
+        "withdrawn"
+      ],
+      "title": "ApplicationStatus",
+      "type": "string"
+    },
+    "AuditRecord": {
+      "description": "Immutable decision record; enough to replay the decision bit for bit.",
+      "properties": {
+        "affordability_outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "application_id": {
+          "title": "Application Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "eligibility_outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "final_status": {
+          "$ref": "#/$defs/ApplicationStatus"
+        },
+        "idempotency_key": {
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "input_snapshot_hash": {
+          "title": "Input Snapshot Hash",
+          "type": "string"
+        },
+        "langfuse_trace_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Langfuse Trace Id"
+        },
+        "loop_count": {
+          "minimum": 0,
+          "title": "Loop Count",
+          "type": "integer"
+        },
+        "override_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Override Reason"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "reviewer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer Id"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionManifest"
+        }
+      },
+      "required": [
+        "application_id",
+        "idempotency_key",
+        "input_snapshot_hash",
+        "versions",
+        "loop_count",
+        "final_status",
+        "created_at"
+      ],
+      "title": "AuditRecord",
+      "type": "object"
+    },
+    "ConsentResult": {
+      "description": "Scripted prompt + ASR + constrained classifier. No free-form interpretation.",
+      "properties": {
+        "asr_confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Asr Confidence",
+          "type": "number"
+        },
+        "attempts": {
+          "minimum": 1,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "classifier_version": {
+          "title": "Classifier Version",
+          "type": "string"
+        },
+        "input_mode": {
+          "$ref": "#/$defs/InputMode"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "script_version": {
+          "title": "Script Version",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ConsentStatus"
+        },
+        "transcript_segment": {
+          "title": "Transcript Segment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "language",
+        "input_mode",
+        "script_version",
+        "classifier_version",
+        "attempts",
+        "transcript_segment",
+        "asr_confidence",
+        "captured_at"
+      ],
+      "title": "ConsentResult",
+      "type": "object"
+    },
+    "ConsentStatus": {
+      "enum": [
+        "granted",
+        "denied",
+        "unclear",
+        "not_captured"
+      ],
+      "title": "ConsentStatus",
+      "type": "string"
+    },
+    "EmploymentType": {
+      "enum": [
+        "salaried",
+        "self_employed",
+        "retired",
+        "unemployed",
+        "student"
+      ],
+      "title": "EmploymentType",
+      "type": "string"
+    },
+    "ExplanationResult": {
+      "description": "Offer Explanation Agent output. Narrates a decision; never makes one.",
+      "properties": {
+        "customer_text": {
+          "title": "Customer Text",
+          "type": "string"
+        },
+        "langfuse_trace_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Langfuse Trace Id"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "llm_model_id": {
+          "title": "Llm Model Id",
+          "type": "string"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "customer_text",
+        "language",
+        "prompt_version",
+        "llm_model_id"
+      ],
+      "title": "ExplanationResult",
+      "type": "object"
+    },
+    "ExtractedApplication": {
+      "description": "Output contract of the Data Extraction Agent.\n\nValues here are *claims* by the applicant. They never feed the rules engine\ndirectly; the verification toolset turns them into ``VerifiedFacts``.",
+      "properties": {
+        "address": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "employer_name": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "employment_type": {
+          "$ref": "#/$defs/ExtractedField_EmploymentType_"
+        },
+        "full_name": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "loan_purpose": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "monthly_income": {
+          "$ref": "#/$defs/ExtractedField_Decimal_"
+        },
+        "requested_amount": {
+          "$ref": "#/$defs/ExtractedField_Decimal_"
+        },
+        "requested_tenure_months": {
+          "$ref": "#/$defs/ExtractedField_int_"
+        }
+      },
+      "title": "ExtractedApplication",
+      "type": "object"
+    },
+    "ExtractedField_Decimal_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[Decimal]",
+      "type": "object"
+    },
+    "ExtractedField_EmploymentType_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmploymentType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ExtractedField[EmploymentType]",
+      "type": "object"
+    },
+    "ExtractedField_int_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[int]",
+      "type": "object"
+    },
+    "ExtractedField_str_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[str]",
+      "type": "object"
+    },
+    "FieldSource": {
+      "enum": [
+        "transcript",
+        "ocr",
+        "bank_statement",
+        "user_input"
+      ],
+      "title": "FieldSource",
+      "type": "string"
+    },
+    "IdentityClaim": {
+      "description": "What is kept: masked numbers, the scenario and a seed. Never a full number.",
+      "properties": {
+        "aadhaar_last4": {
+          "title": "Aadhaar Last4",
+          "type": "string"
+        },
+        "date_of_birth": {
+          "format": "date",
+          "title": "Date Of Birth",
+          "type": "string"
+        },
+        "pan_masked": {
+          "title": "Pan Masked",
+          "type": "string"
+        },
+        "region": {
+          "title": "Region",
+          "type": "string"
+        },
+        "scenario": {
+          "$ref": "#/$defs/Scenario"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pan_masked",
+        "aadhaar_last4",
+        "date_of_birth",
+        "region",
+        "scenario",
+        "seed"
+      ],
+      "title": "IdentityClaim",
+      "type": "object"
+    },
+    "InputMode": {
+      "enum": [
+        "voice",
+        "text"
+      ],
+      "title": "InputMode",
+      "type": "string"
+    },
+    "KycStatus": {
+      "enum": [
+        "verified",
+        "failed",
+        "pending"
+      ],
+      "title": "KycStatus",
+      "type": "string"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "kn",
+        "hi-en"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "LivenessChallenge": {
+      "properties": {
+        "challenge_id": {
+          "title": "Challenge Id",
+          "type": "string"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/LivenessStep"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "challenge_id",
+        "steps",
+        "issued_at",
+        "expires_at"
+      ],
+      "title": "LivenessChallenge",
+      "type": "object"
+    },
+    "LivenessResult": {
+      "properties": {
+        "attempts": {
+          "minimum": 1,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "challenge_id": {
+          "title": "Challenge Id",
+          "type": "string"
+        },
+        "completed_at": {
+          "format": "date-time",
+          "title": "Completed At",
+          "type": "string"
+        },
+        "provider": {
+          "const": "simulated",
+          "default": "simulated",
+          "title": "Provider",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/LivenessStatus"
+        }
+      },
+      "required": [
+        "status",
+        "challenge_id",
+        "attempts",
+        "completed_at"
+      ],
+      "title": "LivenessResult",
+      "type": "object"
+    },
+    "LivenessStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "pending"
+      ],
+      "title": "LivenessStatus",
+      "type": "string"
+    },
+    "LivenessStep": {
+      "enum": [
+        "turn_head_left",
+        "turn_head_right",
+        "blink_twice",
+        "smile"
+      ],
+      "title": "LivenessStep",
+      "type": "string"
+    },
+    "ManualReviewCase": {
+      "description": "A case paused at the human-review interrupt.\n\nThe invariants below are the \"no loophole\" rule: a reviewer can never approve\na case carrying a non-overridable failure (consent, KYC, liveness, hard\neligibility, fraud), and every approval carries a written reason.",
+      "properties": {
+        "application_id": {
+          "title": "Application Id",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decided At"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewDecision"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "non_overridable_reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Non Overridable Reason Codes",
+          "type": "array"
+        },
+        "override_reason": {
+          "anyOf": [
+            {
+              "minLength": 10,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Override Reason"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "reviewer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer Id"
+        },
+        "status": {
+          "$ref": "#/$defs/ReviewStatus",
+          "default": "pending"
+        }
+      },
+      "required": [
+        "case_id",
+        "application_id",
+        "reason_codes"
+      ],
+      "title": "ManualReviewCase",
+      "type": "object"
+    },
+    "OfferTerms": {
+      "description": "A single priced offer. Produced only by the deterministic pricing engine.",
+      "properties": {
+        "annual_interest_rate_pct": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Annual Interest Rate Pct"
+        },
+        "apr_pct": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Apr Pct"
+        },
+        "emi": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Emi"
+        },
+        "principal": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Principal"
+        },
+        "processing_fee": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "title": "Processing Fee"
+        },
+        "tenure_months": {
+          "exclusiveMinimum": 0,
+          "title": "Tenure Months",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "principal",
+        "annual_interest_rate_pct",
+        "tenure_months",
+        "emi",
+        "apr_pct"
+      ],
+      "title": "OfferTerms",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "pass",
+        "manual_review",
+        "retry_pricing",
+        "recollect",
+        "reject"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "PricingResult": {
+      "properties": {
+        "loop_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Loop Count",
+          "type": "integer"
+        },
+        "offers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OfferTerms"
+          },
+          "title": "Offers",
+          "type": "array"
+        },
+        "pricing_version": {
+          "title": "Pricing Version",
+          "type": "string"
+        },
+        "risk_band": {
+          "$ref": "#/$defs/RiskBand"
+        }
+      },
+      "required": [
+        "pricing_version",
+        "risk_band"
+      ],
+      "title": "PricingResult",
+      "type": "object"
+    },
+    "ProviderResultView": {
+      "description": "One check's outcome, safe to show a reviewer. Strings only, never ID numbers.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "provider": {
+          "const": "simulated",
+          "default": "simulated",
+          "title": "Provider",
+          "type": "string"
+        },
+        "summary": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Summary",
+          "type": "object"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "summary"
+      ],
+      "title": "ProviderResultView",
+      "type": "object"
+    },
+    "ReviewDecision": {
+      "enum": [
+        "approve",
+        "reject",
+        "recollect"
+      ],
+      "title": "ReviewDecision",
+      "type": "string"
+    },
+    "ReviewStatus": {
+      "enum": [
+        "pending",
+        "decided"
+      ],
+      "title": "ReviewStatus",
+      "type": "string"
+    },
+    "RiskBand": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "very_high"
+      ],
+      "title": "RiskBand",
+      "type": "string"
+    },
+    "RiskResult": {
+      "description": "Output of the ML risk model; the band comes from versioned thresholds.",
+      "properties": {
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "risk_band": {
+          "$ref": "#/$defs/RiskBand"
+        },
+        "risk_pd": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Risk Pd",
+          "type": "number"
+        },
+        "soft_anomalies": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SoftAnomaly"
+          },
+          "title": "Soft Anomalies",
+          "type": "array"
+        },
+        "thresholds_version": {
+          "title": "Thresholds Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk_pd",
+        "risk_band",
+        "model_version",
+        "thresholds_version"
+      ],
+      "title": "RiskResult",
+      "type": "object"
+    },
+    "RuleOutcome": {
+      "properties": {
+        "missing_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "$ref": "#/$defs/RuleStatus"
+        }
+      },
+      "required": [
+        "rule_id",
+        "status"
+      ],
+      "title": "RuleOutcome",
+      "type": "object"
+    },
+    "RuleStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "missing_data"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    },
+    "Scenario": {
+      "enum": [
+        "clean",
+        "name_mismatch",
+        "low_bureau",
+        "income_mismatch",
+        "spoof",
+        "thin_file",
+        "geo_mismatch",
+        "device_elevated",
+        "device_blocked",
+        "face_mismatch",
+        "face_inconclusive"
+      ],
+      "title": "Scenario",
+      "type": "string"
+    },
+    "Severity": {
+      "description": "What a failed rule demands of the workflow.\n\nHARD       stop; the application cannot proceed (rejection / fraud block)\nRECOLLECT  required data or evidence is missing or unusable; ask again\nRESIZE     affordability breach; re-run pricing with a smaller/longer offer\nREVIEW     a human officer must look at the case\nSOFT       informational; recorded on the timeline, never blocks",
+      "enum": [
+        "hard",
+        "recollect",
+        "resize",
+        "review",
+        "soft"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SoftAnomaly": {
+      "description": "A warning from an LLM or verification tool.\n\nIt may add a review flag, a timeline note, or request a re-check. It has no\nfield that could alter a decision, price or score, by design.",
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]+$",
+          "title": "Code",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "llm",
+            "verification_tool"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "code",
+        "note"
+      ],
+      "title": "SoftAnomaly",
+      "type": "object"
+    },
+    "Stage": {
+      "enum": [
+        "eligibility",
+        "affordability"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "StageResult": {
+      "properties": {
+        "outcomes": {
+          "items": {
+            "$ref": "#/$defs/RuleOutcome"
+          },
+          "title": "Outcomes",
+          "type": "array"
+        },
+        "rules_version": {
+          "title": "Rules Version",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        }
+      },
+      "required": [
+        "stage",
+        "rules_version",
+        "outcomes"
+      ],
+      "title": "StageResult",
+      "type": "object"
+    },
+    "TimelineEvent": {
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "event": {
+          "title": "Event",
+          "type": "string"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "at",
+        "component",
+        "event"
+      ],
+      "title": "TimelineEvent",
+      "type": "object"
+    },
+    "VerificationRecord": {
+      "description": "The last verification run. ``inputs_hash`` makes a repeat run a no-op.",
+      "properties": {
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "inputs_hash": {
+          "title": "Inputs Hash",
+          "type": "string"
+        },
+        "providers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderResultView"
+          },
+          "title": "Providers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "inputs_hash",
+        "as_of"
+      ],
+      "title": "VerificationRecord",
+      "type": "object"
+    },
+    "VerifiedFacts": {
+      "description": "Facts established by the verification toolset; the rules engine's only input.\n\nEvery field is optional because verification runs incrementally. The rules\nengine fails closed on ``None``: a missing fact never counts as a pass.",
+      "properties": {
+        "age": {
+          "anyOf": [
+            {
+              "maximum": 120,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age"
+        },
+        "bureau_score": {
+          "anyOf": [
+            {
+              "maximum": 900,
+              "minimum": 300,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bureau Score"
+        },
+        "consent_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConsentStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "device_risk": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device Risk"
+        },
+        "employment_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmploymentType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "existing_monthly_obligations": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Existing Monthly Obligations"
+        },
+        "face_match_score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Match Score"
+        },
+        "geo_match": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geo Match"
+        },
+        "income_mismatch_pct": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Income Mismatch Pct"
+        },
+        "kyc_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KycStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "liveness_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LivenessStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pan_name_match": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pan Name Match"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        },
+        "spoof_detected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spoof Detected"
+        },
+        "verified_monthly_income": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified Monthly Income"
+        }
+      },
+      "title": "VerifiedFacts",
+      "type": "object"
+    },
+    "VersionManifest": {
+      "description": "Everything needed to replay a decision. ``None`` = that stage never ran.",
+      "properties": {
+        "bureau_mock_snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bureau Mock Snapshot Id"
+        },
+        "consent_script_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consent Script Version"
+        },
+        "extraction_schema_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extraction Schema Version"
+        },
+        "kyc_tool_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Kyc Tool Versions",
+          "type": "object"
+        },
+        "llm_model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Llm Model Id"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "pricing_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pricing Version"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "risk_band_thresholds_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Risk Band Thresholds Version"
+        },
+        "rules_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rules Version"
+        }
+      },
+      "title": "VersionManifest",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "affordability": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StageResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "application_id": {
+      "title": "Application Id",
+      "type": "string"
+    },
+    "audit_log": {
+      "items": {
+        "$ref": "#/$defs/AuditRecord"
+      },
+      "title": "Audit Log",
+      "type": "array"
+    },
+    "consent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConsentResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "eligibility": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StageResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "explanation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExplanationResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "extracted": {
+      "$ref": "#/$defs/ExtractedApplication"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "identity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IdentityClaim"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "language": {
+      "$ref": "#/$defs/Language",
+      "default": "en"
+    },
+    "liveness": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LivenessResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "liveness_challenge": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LivenessChallenge"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "loop_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Loop Count",
+      "type": "integer"
+    },
+    "max_pricing_loops": {
+      "default": 3,
+      "minimum": 1,
+      "title": "Max Pricing Loops",
+      "type": "integer"
+    },
+    "pricing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PricingResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "proposed_offer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OfferTerms"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "review": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManualReviewCase"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "risk": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RiskResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "status": {
+      "$ref": "#/$defs/ApplicationStatus",
+      "default": "in_progress"
+    },
+    "timeline": {
+      "items": {
+        "$ref": "#/$defs/TimelineEvent"
+      },
+      "title": "Timeline",
+      "type": "array"
+    },
+    "verification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VerificationRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "verified_facts": {
+      "$ref": "#/$defs/VerifiedFacts"
+    },
+    "versions": {
+      "$ref": "#/$defs/VersionManifest"
+    }
+  },
+  "required": [
+    "application_id",
+    "idempotency_key"
+  ],
+  "title": "GraphState",
+  "type": "object"
+}

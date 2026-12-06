@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "ApplicationStatus": {
+      "enum": [
+        "in_progress",
+        "recollecting",
+        "manual_review",
+        "offer_ready",
+        "offer_accepted",
+        "rejected",
+        "approved_for_offer",
+        "no_offer",
+        "withdrawn"
+      ],
+      "title": "ApplicationStatus",
+      "type": "string"
+    },
+    "CaseSummary": {
+      "properties": {
+        "applicant_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Applicant Name"
+        },
+        "application_id": {
+          "title": "Application Id",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decided At"
+        },
+        "non_overridable_reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Non Overridable Reason Codes",
+          "type": "array"
+        },
+        "opened_at": {
+          "format": "date-time",
+          "title": "Opened At",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "recommendation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/ApplicationStatus"
+        }
+      },
+      "required": [
+        "case_id",
+        "application_id",
+        "applicant_name",
+        "status",
+        "recommendation",
+        "reason_codes",
+        "non_overridable_reason_codes",
+        "opened_at",
+        "decided_at"
+      ],
+      "title": "CaseSummary",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "pass",
+        "manual_review",
+        "retry_pricing",
+        "recollect",
+        "reject"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/CaseSummary"
+      },
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "cases"
+  ],
+  "title": "CaseList",
+  "type": "object"
+}

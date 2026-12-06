@@ -1,0 +1,172 @@
+{
+  "$defs": {
+    "EmploymentType": {
+      "enum": [
+        "salaried",
+        "self_employed",
+        "retired",
+        "unemployed",
+        "student"
+      ],
+      "title": "EmploymentType",
+      "type": "string"
+    },
+    "ExtractedField_Decimal_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[Decimal]",
+      "type": "object"
+    },
+    "ExtractedField_EmploymentType_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmploymentType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ExtractedField[EmploymentType]",
+      "type": "object"
+    },
+    "ExtractedField_int_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[int]",
+      "type": "object"
+    },
+    "ExtractedField_str_": {
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "default": "transcript"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[str]",
+      "type": "object"
+    },
+    "FieldSource": {
+      "enum": [
+        "transcript",
+        "ocr",
+        "bank_statement",
+        "user_input"
+      ],
+      "title": "FieldSource",
+      "type": "string"
+    }
+  },
+  "description": "Output contract of the Data Extraction Agent.\n\nValues here are *claims* by the applicant. They never feed the rules engine\ndirectly; the verification toolset turns them into ``VerifiedFacts``.",
+  "properties": {
+    "address": {
+      "$ref": "#/$defs/ExtractedField_str_"
+    },
+    "employer_name": {
+      "$ref": "#/$defs/ExtractedField_str_"
+    },
+    "employment_type": {
+      "$ref": "#/$defs/ExtractedField_EmploymentType_"
+    },
+    "full_name": {
+      "$ref": "#/$defs/ExtractedField_str_"
+    },
+    "loan_purpose": {
+      "$ref": "#/$defs/ExtractedField_str_"
+    },
+    "monthly_income": {
+      "$ref": "#/$defs/ExtractedField_Decimal_"
+    },
+    "requested_amount": {
+      "$ref": "#/$defs/ExtractedField_Decimal_"
+    },
+    "requested_tenure_months": {
+      "$ref": "#/$defs/ExtractedField_int_"
+    }
+  },
+  "title": "ExtractedApplication",
+  "type": "object"
+}

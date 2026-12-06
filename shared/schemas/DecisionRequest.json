@@ -1,0 +1,43 @@
+{
+  "$defs": {
+    "ReviewDecision": {
+      "enum": [
+        "approve",
+        "reject",
+        "recollect"
+      ],
+      "title": "ReviewDecision",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "$ref": "#/$defs/ReviewDecision"
+    },
+    "override_reason": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Reason"
+    },
+    "reviewer_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,39}$",
+      "title": "Reviewer Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reviewer_id",
+    "decision"
+  ],
+  "title": "DecisionRequest",
+  "type": "object"
+}

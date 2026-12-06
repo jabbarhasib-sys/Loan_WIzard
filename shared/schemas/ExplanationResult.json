@@ -1,0 +1,52 @@
+{
+  "$defs": {
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "kn",
+        "hi-en"
+      ],
+      "title": "Language",
+      "type": "string"
+    }
+  },
+  "description": "Offer Explanation Agent output. Narrates a decision; never makes one.",
+  "properties": {
+    "customer_text": {
+      "title": "Customer Text",
+      "type": "string"
+    },
+    "langfuse_trace_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Langfuse Trace Id"
+    },
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "llm_model_id": {
+      "title": "Llm Model Id",
+      "type": "string"
+    },
+    "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "customer_text",
+    "language",
+    "prompt_version",
+    "llm_model_id"
+  ],
+  "title": "ExplanationResult",
+  "type": "object"
+}

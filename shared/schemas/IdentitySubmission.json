@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "Request body. The full numbers live only inside this object, never in storage.",
+  "properties": {
+    "aadhaar": {
+      "title": "Aadhaar",
+      "type": "string"
+    },
+    "date_of_birth": {
+      "format": "date",
+      "title": "Date Of Birth",
+      "type": "string"
+    },
+    "pan": {
+      "title": "Pan",
+      "type": "string"
+    },
+    "region": {
+      "title": "Region",
+      "type": "string"
+    }
+  },
+  "required": [
+    "pan",
+    "aadhaar",
+    "date_of_birth",
+    "region"
+  ],
+  "title": "IdentitySubmission",
+  "type": "object"
+}

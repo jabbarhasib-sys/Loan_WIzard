@@ -1,0 +1,50 @@
+{
+  "$defs": {
+    "LivenessStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "pending"
+      ],
+      "title": "LivenessStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "attempts_remaining": {
+      "title": "Attempts Remaining",
+      "type": "integer"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "needs_manual_review": {
+      "title": "Needs Manual Review",
+      "type": "boolean"
+    },
+    "provider": {
+      "const": "simulated",
+      "default": "simulated",
+      "title": "Provider",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/LivenessStatus"
+    }
+  },
+  "required": [
+    "status",
+    "attempts",
+    "attempts_remaining",
+    "needs_manual_review",
+    "message",
+    "provider"
+  ],
+  "title": "LivenessOutcome",
+  "type": "object"
+}

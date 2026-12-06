@@ -1,0 +1,530 @@
+:root {
+  --ink: #18202e;
+  --muted: #5a6478;
+  --paper: #ffffff;
+  --wash: #f1f3f8;
+  --rule: #cfd6e3;
+  --accent: #1f3fbf;
+  --accent-ink: #ffffff;
+  --danger: #b42318;
+  --danger-wash: #fdeceb;
+  --success: #1b6b45;
+  --success-wash: #e7f4ec;
+  --warning: #7a4f00;
+  --warning-wash: #fff4d6;
+  --info-wash: #e8eefc;
+  --heading: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.55 var(--body);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.9rem 1.25rem;
+}
+
+.wordmark {
+  font: 700 1.15rem var(--heading);
+  letter-spacing: 0.01em;
+}
+
+.page {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+h1 {
+  font: 700 clamp(1.7rem, 5vw, 2.3rem) / 1.2 var(--heading);
+  margin: 1.25rem 0 0.5rem;
+}
+
+.lede {
+  color: var(--muted);
+  margin: 0 0 1.75rem;
+  max-width: 34rem;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--warning-wash);
+  color: var(--warning);
+  border-left: 3px solid var(--warning);
+  font-size: 0.9rem;
+}
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.hint {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+input:not([type="checkbox"]),
+select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+
+.field-invalid input,
+.field-invalid select {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+.field-error {
+  margin: 0.3rem 0 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  font: 600 1rem var(--body);
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  background: var(--rule);
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.button-quiet {
+  color: var(--accent);
+  background: transparent;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.alert {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid;
+}
+
+.alert p {
+  margin: 0;
+}
+
+.alert ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.alert-error {
+  background: var(--danger-wash);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.alert-success {
+  background: var(--success-wash);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.alert-warning {
+  background: var(--warning-wash);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.alert-info {
+  background: var(--info-wash);
+  border-color: var(--accent);
+}
+
+/* The review step reads like a loan statement: label, dotted leader, value. */
+.ledger {
+  list-style: none;
+  margin: 1.5rem 0 0.75rem;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.ledger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.7rem 0;
+}
+
+.ledger-row + .ledger-row {
+  border-top: 1px solid var(--rule);
+}
+
+.ledger-label {
+  font-weight: 600;
+}
+
+.leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--rule);
+  transform: translateY(-0.25em);
+}
+
+.ledger-value {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ledger-missing {
+  color: var(--danger);
+  font-style: italic;
+}
+
+.ledger-invalid .ledger-label {
+  color: var(--danger);
+}
+
+.ledger-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-weight: 400;
+}
+
+.check input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+@media (max-width: 30rem) {
+  .actions .button {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Video check */
+.step {
+  margin: 2rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.step h2 {
+  font: 700 1.25rem / 1.3 var(--heading);
+  margin: 0 0 0.75rem;
+}
+
+.video-frame {
+  display: block;
+  width: 100%;
+  max-height: 18rem;
+  margin-bottom: 0.75rem;
+  background: var(--ink);
+  border-radius: 4px;
+  transform: scaleX(-1); /* mirror preview, like a mirror */
+}
+
+.is-hidden {
+  display: none;
+}
+
+.script {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--wash);
+  border-left: 4px solid var(--accent);
+  font-size: 1.05rem;
+}
+
+.inline {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.inline input {
+  flex: 1;
+}
+
+.steps {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.4rem;
+  font-size: 1.1rem;
+}
+
+.notice-inline {
+  margin: 0 0 1rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--warning-wash);
+  color: var(--warning);
+  border-left: 3px solid var(--warning);
+  font-size: 0.9rem;
+}
+
+.ledger-heading {
+  font: 700 1.1rem var(--heading);
+  margin: 1.75rem 0 0;
+}
+
+@media (max-width: 30rem) {
+  .inline {
+    flex-direction: column;
+  }
+}
+
+/* Slice 4: identity step and reviewer screens */
+.page-wide {
+  max-width: 72rem;
+}
+
+.narrow {
+  max-width: 28rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.scenarios {
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--wash);
+  border-left: 4px solid var(--accent);
+}
+
+.scenarios summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+code {
+  padding: 0.05rem 0.35rem;
+  background: var(--wash);
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.badge-success {
+  color: var(--success);
+  background: var(--success-wash);
+}
+
+.badge-warning {
+  color: var(--warning);
+  background: var(--warning-wash);
+}
+
+.badge-danger {
+  color: var(--danger);
+  background: var(--danger-wash);
+}
+
+.badge-neutral {
+  color: var(--muted);
+  background: var(--wash);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.table th,
+.table td {
+  padding: 0.55rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.table thead th {
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+
+.table code + code {
+  margin-left: 0.3rem;
+}
+
+.code-hard {
+  color: var(--danger);
+  background: var(--danger-wash);
+  font-weight: 700;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.chip-match {
+  color: var(--success);
+  background: var(--success-wash);
+}
+
+.chip-mismatch {
+  color: var(--danger);
+  background: var(--danger-wash);
+}
+
+.chip-unverified {
+  color: var(--muted);
+  background: var(--wash);
+}
+
+.block {
+  margin: 2rem 0;
+}
+
+.block h2 {
+  font: 700 1.25rem / 1.3 var(--heading);
+  margin: 0 0 0.75rem;
+}
+
+.rules,
+.timeline {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+}
+
+.rules li,
+.timeline li {
+  margin-bottom: 0.45rem;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.kv dt {
+  font-weight: 600;
+}
+
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.kv-row {
+  display: contents;
+}
+
+.choices {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.choices .check {
+  margin-bottom: 0.4rem;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+
+.field-invalid textarea {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+.filter {
+  max-width: 20rem;
+}

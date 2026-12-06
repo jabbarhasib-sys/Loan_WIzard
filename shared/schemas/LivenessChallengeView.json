@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "LivenessStep": {
+      "enum": [
+        "turn_head_left",
+        "turn_head_right",
+        "blink_twice",
+        "smile"
+      ],
+      "title": "LivenessStep",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "challenge_id": {
+      "title": "Challenge Id",
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "notice": {
+      "default": "Simulated check. This demo does not analyse your video; it only checks the guided steps.",
+      "title": "Notice",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/LivenessStep"
+      },
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "challenge_id",
+    "steps",
+    "expires_at",
+    "notice"
+  ],
+  "title": "LivenessChallengeView",
+  "type": "object"
+}

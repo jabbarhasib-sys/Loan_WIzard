@@ -1,0 +1,683 @@
+{
+  "$defs": {
+    "ApplicationStatus": {
+      "enum": [
+        "in_progress",
+        "recollecting",
+        "manual_review",
+        "offer_ready",
+        "offer_accepted",
+        "rejected",
+        "approved_for_offer",
+        "no_offer",
+        "withdrawn"
+      ],
+      "title": "ApplicationStatus",
+      "type": "string"
+    },
+    "AuditRecord": {
+      "description": "Immutable decision record; enough to replay the decision bit for bit.",
+      "properties": {
+        "affordability_outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "application_id": {
+          "title": "Application Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "eligibility_outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "final_status": {
+          "$ref": "#/$defs/ApplicationStatus"
+        },
+        "idempotency_key": {
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "input_snapshot_hash": {
+          "title": "Input Snapshot Hash",
+          "type": "string"
+        },
+        "langfuse_trace_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Langfuse Trace Id"
+        },
+        "loop_count": {
+          "minimum": 0,
+          "title": "Loop Count",
+          "type": "integer"
+        },
+        "override_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Override Reason"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "reviewer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer Id"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionManifest"
+        }
+      },
+      "required": [
+        "application_id",
+        "idempotency_key",
+        "input_snapshot_hash",
+        "versions",
+        "loop_count",
+        "final_status",
+        "created_at"
+      ],
+      "title": "AuditRecord",
+      "type": "object"
+    },
+    "ComparisonRow": {
+      "properties": {
+        "claimed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Claimed"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "match": {
+          "enum": [
+            "match",
+            "mismatch",
+            "unverified"
+          ],
+          "title": "Match",
+          "type": "string"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Verified"
+        }
+      },
+      "required": [
+        "field",
+        "label",
+        "claimed",
+        "verified",
+        "match"
+      ],
+      "title": "ComparisonRow",
+      "type": "object"
+    },
+    "ManualReviewCase": {
+      "description": "A case paused at the human-review interrupt.\n\nThe invariants below are the \"no loophole\" rule: a reviewer can never approve\na case carrying a non-overridable failure (consent, KYC, liveness, hard\neligibility, fraud), and every approval carries a written reason.",
+      "properties": {
+        "application_id": {
+          "title": "Application Id",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decided At"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewDecision"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "non_overridable_reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Non Overridable Reason Codes",
+          "type": "array"
+        },
+        "override_reason": {
+          "anyOf": [
+            {
+              "minLength": 10,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Override Reason"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "reviewer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer Id"
+        },
+        "status": {
+          "$ref": "#/$defs/ReviewStatus",
+          "default": "pending"
+        }
+      },
+      "required": [
+        "case_id",
+        "application_id",
+        "reason_codes"
+      ],
+      "title": "ManualReviewCase",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "pass",
+        "manual_review",
+        "retry_pricing",
+        "recollect",
+        "reject"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "ProviderResultView": {
+      "description": "One check's outcome, safe to show a reviewer. Strings only, never ID numbers.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "provider": {
+          "const": "simulated",
+          "default": "simulated",
+          "title": "Provider",
+          "type": "string"
+        },
+        "summary": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Summary",
+          "type": "object"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "provider",
+        "version",
+        "summary"
+      ],
+      "title": "ProviderResultView",
+      "type": "object"
+    },
+    "ReviewDecision": {
+      "enum": [
+        "approve",
+        "reject",
+        "recollect"
+      ],
+      "title": "ReviewDecision",
+      "type": "string"
+    },
+    "ReviewStatus": {
+      "enum": [
+        "pending",
+        "decided"
+      ],
+      "title": "ReviewStatus",
+      "type": "string"
+    },
+    "RuleOutcomeView": {
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason Code"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/RuleStatus"
+        }
+      },
+      "required": [
+        "rule_id",
+        "description",
+        "status",
+        "severity",
+        "reason_code",
+        "missing_fields"
+      ],
+      "title": "RuleOutcomeView",
+      "type": "object"
+    },
+    "RuleStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "missing_data"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    },
+    "Severity": {
+      "description": "What a failed rule demands of the workflow.\n\nHARD       stop; the application cannot proceed (rejection / fraud block)\nRECOLLECT  required data or evidence is missing or unusable; ask again\nRESIZE     affordability breach; re-run pricing with a smaller/longer offer\nREVIEW     a human officer must look at the case\nSOFT       informational; recorded on the timeline, never blocks",
+      "enum": [
+        "hard",
+        "recollect",
+        "resize",
+        "review",
+        "soft"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "TimelineEvent": {
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "event": {
+          "title": "Event",
+          "type": "string"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "at",
+        "component",
+        "event",
+        "reason_codes"
+      ],
+      "title": "TimelineEvent",
+      "type": "object"
+    },
+    "VersionManifest": {
+      "description": "Everything needed to replay a decision. ``None`` = that stage never ran.",
+      "properties": {
+        "bureau_mock_snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bureau Mock Snapshot Id"
+        },
+        "consent_script_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consent Script Version"
+        },
+        "extraction_schema_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extraction Schema Version"
+        },
+        "kyc_tool_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Kyc Tool Versions",
+          "type": "object"
+        },
+        "llm_model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Llm Model Id"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "pricing_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pricing Version"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "risk_band_thresholds_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Risk Band Thresholds Version"
+        },
+        "rules_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rules Version"
+        }
+      },
+      "required": [
+        "rules_version",
+        "model_version",
+        "risk_band_thresholds_version",
+        "pricing_version",
+        "prompt_version",
+        "llm_model_id",
+        "extraction_schema_version",
+        "consent_script_version",
+        "kyc_tool_versions",
+        "bureau_mock_snapshot_id"
+      ],
+      "title": "VersionManifest",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "application_id": {
+      "title": "Application Id",
+      "type": "string"
+    },
+    "audit_log": {
+      "items": {
+        "$ref": "#/$defs/AuditRecord"
+      },
+      "title": "Audit Log",
+      "type": "array"
+    },
+    "can_approve": {
+      "title": "Can Approve",
+      "type": "boolean"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "comparison": {
+      "items": {
+        "$ref": "#/$defs/ComparisonRow"
+      },
+      "title": "Comparison",
+      "type": "array"
+    },
+    "input_snapshot_hash": {
+      "title": "Input Snapshot Hash",
+      "type": "string"
+    },
+    "non_overridable_reason_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Non Overridable Reason Codes",
+      "type": "array"
+    },
+    "notice": {
+      "default": "Synthetic demo. Every check below is simulated. The recommendation comes from the policy rules; only a person can decide.",
+      "title": "Notice",
+      "type": "string"
+    },
+    "providers": {
+      "items": {
+        "$ref": "#/$defs/ProviderResultView"
+      },
+      "title": "Providers",
+      "type": "array"
+    },
+    "reason_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "recommendation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review": {
+      "$ref": "#/$defs/ManualReviewCase"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RuleOutcomeView"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/ApplicationStatus"
+    },
+    "timeline": {
+      "items": {
+        "$ref": "#/$defs/TimelineEvent"
+      },
+      "title": "Timeline",
+      "type": "array"
+    },
+    "versions": {
+      "$ref": "#/$defs/VersionManifest"
+    }
+  },
+  "required": [
+    "case_id",
+    "application_id",
+    "status",
+    "recommendation",
+    "notice",
+    "comparison",
+    "rules",
+    "reason_codes",
+    "non_overridable_reason_codes",
+    "can_approve",
+    "providers",
+    "timeline",
+    "versions",
+    "input_snapshot_hash",
+    "review",
+    "audit_log"
+  ],
+  "title": "CaseDetail",
+  "type": "object"
+}

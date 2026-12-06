@@ -1,0 +1,58 @@
+{
+  "$defs": {
+    "InputMode": {
+      "enum": [
+        "voice",
+        "text"
+      ],
+      "title": "InputMode",
+      "type": "string"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "kn",
+        "hi-en"
+      ],
+      "title": "Language",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "asr_confidence": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Asr Confidence"
+    },
+    "input_mode": {
+      "$ref": "#/$defs/InputMode"
+    },
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "transcript": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Transcript",
+      "type": "string"
+    }
+  },
+  "required": [
+    "language",
+    "transcript",
+    "input_mode"
+  ],
+  "title": "ConsentSubmission",
+  "type": "object"
+}

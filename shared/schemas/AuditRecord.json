@@ -1,0 +1,260 @@
+{
+  "$defs": {
+    "ApplicationStatus": {
+      "enum": [
+        "in_progress",
+        "recollecting",
+        "manual_review",
+        "offer_ready",
+        "offer_accepted",
+        "rejected",
+        "approved_for_offer",
+        "no_offer",
+        "withdrawn"
+      ],
+      "title": "ApplicationStatus",
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "pass",
+        "manual_review",
+        "retry_pricing",
+        "recollect",
+        "reject"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "VersionManifest": {
+      "description": "Everything needed to replay a decision. ``None`` = that stage never ran.",
+      "properties": {
+        "bureau_mock_snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bureau Mock Snapshot Id"
+        },
+        "consent_script_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consent Script Version"
+        },
+        "extraction_schema_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extraction Schema Version"
+        },
+        "kyc_tool_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Kyc Tool Versions",
+          "type": "object"
+        },
+        "llm_model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Llm Model Id"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "pricing_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pricing Version"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "risk_band_thresholds_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Risk Band Thresholds Version"
+        },
+        "rules_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rules Version"
+        }
+      },
+      "title": "VersionManifest",
+      "type": "object"
+    }
+  },
+  "description": "Immutable decision record; enough to replay the decision bit for bit.",
+  "properties": {
+    "affordability_outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "application_id": {
+      "title": "Application Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "eligibility_outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "final_status": {
+      "$ref": "#/$defs/ApplicationStatus"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "input_snapshot_hash": {
+      "title": "Input Snapshot Hash",
+      "type": "string"
+    },
+    "langfuse_trace_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Langfuse Trace Id"
+    },
+    "loop_count": {
+      "minimum": 0,
+      "title": "Loop Count",
+      "type": "integer"
+    },
+    "override_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Reason"
+    },
+    "reason_codes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "reviewer_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reviewer Id"
+    },
+    "versions": {
+      "$ref": "#/$defs/VersionManifest"
+    }
+  },
+  "required": [
+    "application_id",
+    "idempotency_key",
+    "input_snapshot_hash",
+    "versions",
+    "loop_count",
+    "final_status",
+    "created_at"
+  ],
+  "title": "AuditRecord",
+  "type": "object"
+}

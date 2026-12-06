@@ -1,0 +1,39 @@
+{
+  "$defs": {
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "kn",
+        "hi-en"
+      ],
+      "title": "Language",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "max_attempts": {
+      "title": "Max Attempts",
+      "type": "integer"
+    },
+    "prompt_text": {
+      "title": "Prompt Text",
+      "type": "string"
+    },
+    "script_version": {
+      "title": "Script Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "language",
+    "script_version",
+    "prompt_text",
+    "max_attempts"
+  ],
+  "title": "ConsentScript",
+  "type": "object"
+}

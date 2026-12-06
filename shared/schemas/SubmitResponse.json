@@ -1,0 +1,54 @@
+{
+  "$defs": {
+    "ApplicationStatus": {
+      "enum": [
+        "in_progress",
+        "recollecting",
+        "manual_review",
+        "offer_ready",
+        "offer_accepted",
+        "rejected",
+        "approved_for_offer",
+        "no_offer",
+        "withdrawn"
+      ],
+      "title": "ApplicationStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "application_id": {
+      "title": "Application Id",
+      "type": "string"
+    },
+    "decision_made": {
+      "const": false,
+      "default": false,
+      "title": "Decision Made",
+      "type": "boolean"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Next Steps",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/ApplicationStatus"
+    }
+  },
+  "required": [
+    "application_id",
+    "status",
+    "message",
+    "next_steps",
+    "decision_made"
+  ],
+  "title": "SubmitResponse",
+  "type": "object"
+}

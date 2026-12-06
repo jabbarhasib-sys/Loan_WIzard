@@ -1,0 +1,245 @@
+{
+  "$defs": {
+    "ConsentStatus": {
+      "enum": [
+        "granted",
+        "denied",
+        "unclear",
+        "not_captured"
+      ],
+      "title": "ConsentStatus",
+      "type": "string"
+    },
+    "EmploymentType": {
+      "enum": [
+        "salaried",
+        "self_employed",
+        "retired",
+        "unemployed",
+        "student"
+      ],
+      "title": "EmploymentType",
+      "type": "string"
+    },
+    "KycStatus": {
+      "enum": [
+        "verified",
+        "failed",
+        "pending"
+      ],
+      "title": "KycStatus",
+      "type": "string"
+    },
+    "LivenessStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "pending"
+      ],
+      "title": "LivenessStatus",
+      "type": "string"
+    }
+  },
+  "description": "Facts established by the verification toolset; the rules engine's only input.\n\nEvery field is optional because verification runs incrementally. The rules\nengine fails closed on ``None``: a missing fact never counts as a pass.",
+  "properties": {
+    "age": {
+      "anyOf": [
+        {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Age"
+    },
+    "bureau_score": {
+      "anyOf": [
+        {
+          "maximum": 900,
+          "minimum": 300,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bureau Score"
+    },
+    "consent_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConsentStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "device_risk": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Device Risk"
+    },
+    "employment_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EmploymentType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "existing_monthly_obligations": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Existing Monthly Obligations"
+    },
+    "face_match_score": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Face Match Score"
+    },
+    "geo_match": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Geo Match"
+    },
+    "income_mismatch_pct": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Income Mismatch Pct"
+    },
+    "kyc_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KycStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "liveness_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LivenessStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "pan_name_match": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pan Name Match"
+    },
+    "region": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Z]{2}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Region"
+    },
+    "spoof_detected": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Spoof Detected"
+    },
+    "verified_monthly_income": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Verified Monthly Income"
+    }
+  },
+  "title": "VerifiedFacts",
+  "type": "object"
+}

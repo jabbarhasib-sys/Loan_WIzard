@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "RuleOutcome": {
+      "properties": {
+        "missing_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "$ref": "#/$defs/RuleStatus"
+        }
+      },
+      "required": [
+        "rule_id",
+        "status"
+      ],
+      "title": "RuleOutcome",
+      "type": "object"
+    },
+    "RuleStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "missing_data"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    },
+    "Severity": {
+      "description": "What a failed rule demands of the workflow.\n\nHARD       stop; the application cannot proceed (rejection / fraud block)\nRECOLLECT  required data or evidence is missing or unusable; ask again\nRESIZE     affordability breach; re-run pricing with a smaller/longer offer\nREVIEW     a human officer must look at the case\nSOFT       informational; recorded on the timeline, never blocks",
+      "enum": [
+        "hard",
+        "recollect",
+        "resize",
+        "review",
+        "soft"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "Stage": {
+      "enum": [
+        "eligibility",
+        "affordability"
+      ],
+      "title": "Stage",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "outcomes": {
+      "items": {
+        "$ref": "#/$defs/RuleOutcome"
+      },
+      "title": "Outcomes",
+      "type": "array"
+    },
+    "rules_version": {
+      "title": "Rules Version",
+      "type": "string"
+    },
+    "stage": {
+      "$ref": "#/$defs/Stage"
+    }
+  },
+  "required": [
+    "stage",
+    "rules_version",
+    "outcomes"
+  ],
+  "title": "StageResult",
+  "type": "object"
+}

@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "OfferTerms": {
+      "description": "A single priced offer. Produced only by the deterministic pricing engine.",
+      "properties": {
+        "annual_interest_rate_pct": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Annual Interest Rate Pct"
+        },
+        "apr_pct": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Apr Pct"
+        },
+        "emi": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Emi"
+        },
+        "principal": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Principal"
+        },
+        "processing_fee": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "0",
+          "title": "Processing Fee"
+        },
+        "tenure_months": {
+          "exclusiveMinimum": 0,
+          "title": "Tenure Months",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "principal",
+        "annual_interest_rate_pct",
+        "tenure_months",
+        "emi",
+        "apr_pct"
+      ],
+      "title": "OfferTerms",
+      "type": "object"
+    },
+    "RiskBand": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "very_high"
+      ],
+      "title": "RiskBand",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "loop_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Loop Count",
+      "type": "integer"
+    },
+    "offers": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/OfferTerms"
+      },
+      "title": "Offers",
+      "type": "array"
+    },
+    "pricing_version": {
+      "title": "Pricing Version",
+      "type": "string"
+    },
+    "risk_band": {
+      "$ref": "#/$defs/RiskBand"
+    }
+  },
+  "required": [
+    "pricing_version",
+    "risk_band"
+  ],
+  "title": "PricingResult",
+  "type": "object"
+}

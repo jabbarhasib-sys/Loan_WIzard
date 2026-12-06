@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "RiskBand": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "very_high"
+      ],
+      "title": "RiskBand",
+      "type": "string"
+    },
+    "SoftAnomaly": {
+      "description": "A warning from an LLM or verification tool.\n\nIt may add a review flag, a timeline note, or request a re-check. It has no\nfield that could alter a decision, price or score, by design.",
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]+$",
+          "title": "Code",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "llm",
+            "verification_tool"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "code",
+        "note"
+      ],
+      "title": "SoftAnomaly",
+      "type": "object"
+    }
+  },
+  "description": "Output of the ML risk model; the band comes from versioned thresholds.",
+  "properties": {
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "reason_codes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "risk_band": {
+      "$ref": "#/$defs/RiskBand"
+    },
+    "risk_pd": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Risk Pd",
+      "type": "number"
+    },
+    "soft_anomalies": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SoftAnomaly"
+      },
+      "title": "Soft Anomalies",
+      "type": "array"
+    },
+    "thresholds_version": {
+      "title": "Thresholds Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "risk_pd",
+    "risk_band",
+    "model_version",
+    "thresholds_version"
+  ],
+  "title": "RiskResult",
+  "type": "object"
+}

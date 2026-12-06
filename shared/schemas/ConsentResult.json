@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "ConsentStatus": {
+      "enum": [
+        "granted",
+        "denied",
+        "unclear",
+        "not_captured"
+      ],
+      "title": "ConsentStatus",
+      "type": "string"
+    },
+    "InputMode": {
+      "enum": [
+        "voice",
+        "text"
+      ],
+      "title": "InputMode",
+      "type": "string"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "kn",
+        "hi-en"
+      ],
+      "title": "Language",
+      "type": "string"
+    }
+  },
+  "description": "Scripted prompt + ASR + constrained classifier. No free-form interpretation.",
+  "properties": {
+    "asr_confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Asr Confidence",
+      "type": "number"
+    },
+    "attempts": {
+      "minimum": 1,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+    },
+    "classifier_version": {
+      "title": "Classifier Version",
+      "type": "string"
+    },
+    "input_mode": {
+      "$ref": "#/$defs/InputMode"
+    },
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "script_version": {
+      "title": "Script Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ConsentStatus"
+    },
+    "transcript_segment": {
+      "title": "Transcript Segment",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "language",
+    "input_mode",
+    "script_version",
+    "classifier_version",
+    "attempts",
+    "transcript_segment",
+    "asr_confidence",
+    "captured_at"
+  ],
+  "title": "ConsentResult",
+  "type": "object"
+}

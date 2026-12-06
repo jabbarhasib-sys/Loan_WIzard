@@ -1,0 +1,206 @@
+# Loan Wizard lending policy, v1.
+#
+# A rule states a requirement. When the condition does not hold the rule fails
+# with its reason_code and severity:
+#   hard       stop (rejection / fraud block)
+#   recollect  data or evidence missing or unusable; ask again
+#   resize     affordability breach; re-run pricing with a smaller/longer offer
+#   review     a human officer must look at the case (reviewer-overridable)
+#   soft       informational only
+#
+# on_missing_severity applies when a rule cannot be evaluated because a verified
+# fact is absent (default: recollect). Missing data never counts as a pass.
+#
+# Eligibility rules may only reference facts.*. Affordability rules may also
+# reference offer.* and affordability.*. Both constraints are enforced at load.
+#
+# Note: facts.face_match_score is consumed by the KYC toolset, which sets
+# facts.kyc_status; the rules engine deliberately does not re-judge it.
+
+version: "1.0.0"
+description: "Baseline unsecured personal-loan policy (portfolio mock)"
+
+parameters:
+  min_age: 21
+  max_age: 60
+  min_bureau_score: 650
+  min_monthly_income: 15000
+  max_income_mismatch_pct: 25
+  device_risk_hard_block: 0.9
+  device_risk_review: 0.6
+  eligible_employment_types: ["salaried", "self_employed"]
+  serviceable_regions: ["KA", "MH", "DL", "TN", "TG", "KL", "GJ", "WB", "UP", "RJ"]
+  # affordability
+  max_foir: 0.50
+  max_emi_to_income: 0.40
+  max_amount_income_multiple: 20
+  max_loan_amount: 1500000
+  min_tenure_months: 6
+  max_tenure_months: 60
+
+rules:
+  # ---------------------------------------------------------------- eligibility
+  - id: ELG-001
+    stage: eligibility
+    description: Applicant must not have refused consent
+    condition: {field: facts.consent_status, op: ne, value: denied}
+    severity: hard
+    reason_code: CONSENT_DENIED
+
+  - id: ELG-002
+    stage: eligibility
+    description: Explicit verbal consent must be captured
+    condition: {field: facts.consent_status, op: eq, value: granted}
+    severity: recollect
+    reason_code: CONSENT_NOT_CONFIRMED
+
+  - id: ELG-003
+    stage: eligibility
+    description: KYC must not have failed
+    condition: {field: facts.kyc_status, op: ne, value: failed}
+    severity: hard
+    reason_code: KYC_FAILED
+
+  - id: ELG-004
+    stage: eligibility
+    description: KYC must be complete
+    condition: {field: facts.kyc_status, op: eq, value: verified}
+    severity: recollect
+    reason_code: KYC_INCOMPLETE
+
+  - id: ELG-005
+    stage: eligibility
+    description: Liveness challenge must be passed
+    condition: {field: facts.liveness_status, op: eq, value: passed}
+    severity: recollect
+    reason_code: LIVENESS_NOT_PASSED
+
+  - id: ELG-006
+    stage: eligibility
+    description: No spoof or deepfake signal
+    condition: {field: facts.spoof_detected, op: eq, value: false}
+    severity: hard
+    reason_code: FRAUD_SPOOF_DETECTED
+
+  - id: ELG-007
+    stage: eligibility
+    description: Device risk below the fraud block threshold
+    condition: {field: facts.device_risk, op: lte, ref: params.device_risk_hard_block}
+    severity: hard
+    reason_code: FRAUD_DEVICE_BLOCKED
+    on_missing_severity: review
+
+  - id: ELG-008
+    stage: eligibility
+    description: Device risk not elevated
+    condition: {field: facts.device_risk, op: lte, ref: params.device_risk_review}
+    severity: review
+    reason_code: DEVICE_RISK_ELEVATED
+    on_missing_severity: review
+
+  - id: ELG-009
+    stage: eligibility
+    description: Call geolocation consistent with declared address
+    condition: {field: facts.geo_match, op: eq, value: true}
+    severity: review
+    reason_code: GEO_MISMATCH
+    on_missing_severity: review
+
+  - id: ELG-010
+    stage: eligibility
+    description: PAN name matches the applicant's name
+    condition: {field: facts.pan_name_match, op: eq, value: true}
+    severity: review
+    reason_code: PAN_NAME_MISMATCH
+
+  - id: ELG-011
+    stage: eligibility
+    description: Applicant meets the minimum age
+    condition: {field: facts.age, op: gte, ref: params.min_age}
+    severity: hard
+    reason_code: AGE_BELOW_MIN
+
+  - id: ELG-012
+    stage: eligibility
+    description: Applicant is within the maximum age
+    condition: {field: facts.age, op: lte, ref: params.max_age}
+    severity: hard
+    reason_code: AGE_ABOVE_MAX
+
+  - id: ELG-013
+    stage: eligibility
+    description: Employment type is eligible
+    condition: {field: facts.employment_type, op: in, ref: params.eligible_employment_types}
+    severity: hard
+    reason_code: EMPLOYMENT_NOT_ELIGIBLE
+
+  - id: ELG-014
+    stage: eligibility
+    description: Applicant region is serviceable
+    condition: {field: facts.region, op: in, ref: params.serviceable_regions}
+    severity: hard
+    reason_code: REGION_NOT_SERVICEABLE
+
+  - id: ELG-015
+    stage: eligibility
+    description: Bureau score meets the minimum (no-hit files go to a human)
+    condition: {field: facts.bureau_score, op: gte, ref: params.min_bureau_score}
+    severity: hard
+    reason_code: BUREAU_SCORE_BELOW_MIN
+    on_missing_severity: review
+
+  - id: ELG-016
+    stage: eligibility
+    description: Verified income meets the minimum
+    condition: {field: facts.verified_monthly_income, op: gte, ref: params.min_monthly_income}
+    severity: hard
+    reason_code: INCOME_BELOW_MIN
+
+  - id: ELG-017
+    stage: eligibility
+    description: Declared income agrees with bank-statement income
+    condition: {field: facts.income_mismatch_pct, op: lte, ref: params.max_income_mismatch_pct}
+    severity: review
+    reason_code: INCOME_MISMATCH
+
+  # -------------------------------------------------------------- affordability
+  - id: AFF-001
+    stage: affordability
+    description: Fixed obligations to income ratio within policy
+    condition: {field: affordability.foir, op: lte, ref: params.max_foir}
+    severity: resize
+    reason_code: FOIR_EXCEEDED
+
+  - id: AFF-002
+    stage: affordability
+    description: EMI to income ratio within policy
+    condition: {field: affordability.emi_to_income, op: lte, ref: params.max_emi_to_income}
+    severity: resize
+    reason_code: EMI_TO_INCOME_EXCEEDED
+
+  - id: AFF-003
+    stage: affordability
+    description: Principal within the income multiple cap
+    condition:
+      field: affordability.amount_to_income_multiple
+      op: lte
+      ref: params.max_amount_income_multiple
+    severity: resize
+    reason_code: AMOUNT_EXCEEDS_INCOME_MULTIPLE
+
+  - id: AFF-004
+    stage: affordability
+    description: Principal within the product cap
+    condition: {field: offer.principal, op: lte, ref: params.max_loan_amount}
+    severity: resize
+    reason_code: AMOUNT_EXCEEDS_PRODUCT_CAP
+
+  - id: AFF-005
+    stage: affordability
+    description: Tenure within policy limits
+    condition:
+      all:
+        - {field: offer.tenure_months, op: gte, ref: params.min_tenure_months}
+        - {field: offer.tenure_months, op: lte, ref: params.max_tenure_months}
+    severity: resize
+    reason_code: TENURE_OUT_OF_POLICY

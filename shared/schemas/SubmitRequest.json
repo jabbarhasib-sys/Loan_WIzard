@@ -1,0 +1,14 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "demo_acknowledged": {
+      "title": "Demo Acknowledged",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "demo_acknowledged"
+  ],
+  "title": "SubmitRequest",
+  "type": "object"
+}

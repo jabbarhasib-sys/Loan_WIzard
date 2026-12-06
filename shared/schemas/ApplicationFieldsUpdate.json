@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "EmploymentType": {
+      "enum": [
+        "salaried",
+        "self_employed",
+        "retired",
+        "unemployed",
+        "student"
+      ],
+      "title": "EmploymentType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Partial update. Omitted fields are untouched; an explicit ``null`` clears one.",
+  "properties": {
+    "employment_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EmploymentType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "full_name": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Full Name"
+    },
+    "loan_purpose": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 3,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Loan Purpose"
+    },
+    "monthly_income": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "maximum": 100000000.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Monthly Income"
+    },
+    "requested_amount": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "maximum": 100000000.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Requested Amount"
+    },
+    "requested_tenure_months": {
+      "anyOf": [
+        {
+          "maximum": 120,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Requested Tenure Months"
+    }
+  },
+  "title": "ApplicationFieldsUpdate",
+  "type": "object"
+}
