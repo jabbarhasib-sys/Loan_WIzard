@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ApiRequestError, adminApi } from "@/lib/api";
+import { adminApi, toApiRequestError } from "@/lib/api";
 import type { CaseList } from "@/lib/generated/CaseList";
 import { QUEUE_FILTERS, type QueueFilter } from "@/lib/status";
 
+import { Tilt3DCard } from "../3d/Tilt3DCard";
 import { OutcomeBadge, StatusBadge } from "./Badge";
 import { useAdmin, useRequireAdmin } from "./AdminProvider";
 
@@ -30,13 +31,14 @@ export function AdminQueue() {
     adminApi
       .listCases(token, filter)
       .then((list) => !cancelled && setLoad({ phase: "ready", list }))
-      .catch((caught: ApiRequestError) => {
+      .catch((caught: unknown) => {
         if (cancelled) return;
-        if (caught.status === 401) {
+        const err = toApiRequestError(caught);
+        if (err.status === 401) {
           signOut();
           router.replace("/admin/login");
         } else {
-          setLoad({ phase: "failed", message: caught.message });
+          setLoad({ phase: "failed", message: err.message });
         }
       });
     return () => {
@@ -72,6 +74,27 @@ export function AdminQueue() {
           ))}
         </select>
       </div>
+
+      {load.phase === "ready" && (
+        <div className="admin-metrics">
+          <Tilt3DCard className="glass-panel metric-card" intensity={6}>
+            <span>Visible cases</span>
+            <strong>{load.list.cases.length}</strong>
+          </Tilt3DCard>
+          <Tilt3DCard className="glass-panel metric-card" intensity={6}>
+            <span>Hard / Non-overridable</span>
+            <strong>
+              {load.list.cases.filter((c) => c.non_overridable_reason_codes.length > 0).length}
+            </strong>
+          </Tilt3DCard>
+          <Tilt3DCard className="glass-panel metric-card" intensity={6}>
+            <span>Overridable review</span>
+            <strong>
+              {load.list.cases.filter((c) => c.non_overridable_reason_codes.length === 0).length}
+            </strong>
+          </Tilt3DCard>
+        </div>
+      )}
 
       {load.phase === "loading" && <p role="status">Loading cases…</p>}
       {load.phase === "failed" && (

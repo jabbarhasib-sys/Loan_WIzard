@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { ApiRequestError, api } from "@/lib/api";
+import { ApiRequestError, api, toApiRequestError } from "@/lib/api";
 
 import { ErrorSummary } from "./ErrorSummary";
 
@@ -21,7 +21,7 @@ export function StartButton() {
       const application = await api.startApplication(idempotencyKey.current);
       router.push(`/apply/${application.application_id}`);
     } catch (caught) {
-      setError(caught as ApiRequestError);
+      setError(toApiRequestError(caught));
       setStarting(false);
     }
   }

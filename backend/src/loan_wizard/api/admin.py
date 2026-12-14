@@ -38,5 +38,9 @@ def get_case(case_id: Annotated[str, Path(max_length=80)], service: Service) -> 
     summary="Record the human decision (single use)",
     responses={409: {"model": ApiError}, 422: {"model": ApiError}},
 )
-def decide(case_id: str, request: DecisionRequest, service: Service) -> CaseDetail:
+def decide(
+    case_id: Annotated[str, Path(max_length=80)],
+    request: DecisionRequest,
+    service: Service,
+) -> CaseDetail:
     return service.decide(case_id, request)

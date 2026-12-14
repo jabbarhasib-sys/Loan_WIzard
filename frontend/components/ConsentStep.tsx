@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { ApiRequestError, api } from "@/lib/api";
+import { ApiRequestError, api, toApiRequestError } from "@/lib/api";
 import type { ConsentOutcome } from "@/lib/generated/ConsentOutcome";
 import type { ConsentScript } from "@/lib/generated/ConsentScript";
 import type { Language } from "@/lib/generated/ConsentSubmission";
@@ -41,7 +41,7 @@ export function ConsentStep({ applicationId, alreadyGranted, onChanged }: Props)
     api
       .getConsentScript(applicationId, language)
       .then((loaded) => !cancelled && setScript(loaded))
-      .catch((caught: ApiRequestError) => !cancelled && setError(caught));
+      .catch((caught: unknown) => !cancelled && setError(toApiRequestError(caught)));
     return () => {
       cancelled = true;
     };
@@ -60,7 +60,7 @@ export function ConsentStep({ applicationId, alreadyGranted, onChanged }: Props)
       setAnswer("");
       onChanged();
     } catch (caught) {
-      setError(caught as ApiRequestError);
+      setError(toApiRequestError(caught));
     } finally {
       setBusy(false);
     }

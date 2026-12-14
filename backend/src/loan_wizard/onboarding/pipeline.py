@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 
 from loan_wizard.hashing import sha256_hex
 from loan_wizard.rules import RulesEngine, open_review_case
+from loan_wizard.rules.pricing import run_pricing_loop, score_risk
 from loan_wizard.schemas import ApplicationStatus, GraphState
 from loan_wizard.schemas.checks import VerificationRecord
 from loan_wizard.schemas.onboarding import FieldError
@@ -92,6 +93,79 @@ class SubmissionPipeline:
                 event="recollect_requested",
                 reason_codes=eligibility.blocking_reason_codes,
             )
+
+        # For all other outcomes (PASS, MANUAL_REVIEW, REJECT, RETRY_PRICING),
+        # continue to risk scoring, pricing, and review case creation.
+        # Even hard rejections get a review case for human oversight.
+
+        # Run risk scoring
+        risk_result = score_risk(state.verified_facts)
+        now = self._clock()
+        state = state.model_copy(
+            update={
+                "risk": risk_result,
+                "versions": state.versions.model_copy(
+                    update={
+                        "model_version": risk_result.model_version,
+                        "risk_band_thresholds_version": risk_result.thresholds_version,
+                    }
+                ),
+            }
+        ).with_event(
+            at=now,
+            component="risk",
+            event="risk_scored",
+            reason_codes=risk_result.reason_codes,
+        )
+
+        # Run pricing loop
+        requested_amount = state.extracted.requested_amount.value
+        requested_tenure = state.extracted.requested_tenure_months.value
+        if requested_amount is None or requested_tenure is None:
+            # Should not happen - submission gating should catch this
+            raise RuntimeError("Missing requested amount or tenure")
+
+        pricing_result = run_pricing_loop(
+            risk_result,
+            state.verified_facts,
+            requested_amount,
+            requested_tenure,
+            self._engine._params,
+            self._engine,
+            max_loops=state.max_pricing_loops,
+        )
+        now = self._clock()
+        state = state.model_copy(
+            update={
+                "pricing": pricing_result,
+                "versions": state.versions.model_copy(
+                    update={"pricing_version": pricing_result.pricing_version}
+                ),
+            }
+        ).with_event(at=now, component="pricing", event="pricing_completed", reason_codes=())
+
+        # If no offer could be priced, still create a review case but flag it
+        if not pricing_result.offers:
+            case_id = case_id_for(state.application_id)
+            case = open_review_case(case_id, state.application_id, eligibility)
+            return state.model_copy(
+                update={
+                    "status": ApplicationStatus.MANUAL_REVIEW,
+                    "review": case,
+                }
+            ).with_event(
+                at=now,
+                component="pricing",
+                event="pricing_failed_manual_review",
+                reason_codes=("PRICING_FAILED",),
+            )
+
+        # Create proposed offer and record final affordability result
+        proposed_offer = pricing_result.offers[0]
+        affordability = self._engine.evaluate_affordability(state.verified_facts, proposed_offer)
+        state = state.model_copy(
+            update={"proposed_offer": proposed_offer, "affordability": affordability}
+        ).with_event(at=now, component="pricing", event="offer_proposed")
 
         case_id = case_id_for(state.application_id)
         case = open_review_case(case_id, state.application_id, eligibility)

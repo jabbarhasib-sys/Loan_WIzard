@@ -35,6 +35,19 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** Normalise any caught value so UI error handlers never crash on non-API exceptions. */
+export function toApiRequestError(caught: unknown): ApiRequestError {
+  if (caught instanceof ApiRequestError) return caught;
+  return new ApiRequestError(0, {
+    code: "unexpected_error",
+    message:
+      caught instanceof Error && caught.message
+        ? caught.message
+        : "Something went wrong on our side. Try again in a moment.",
+    field_errors: [],
+  });
+}
+
 function isApiError(body: unknown): body is ApiError {
   return (
     typeof body === "object" &&

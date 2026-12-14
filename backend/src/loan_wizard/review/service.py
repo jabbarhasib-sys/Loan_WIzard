@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from loan_wizard.onboarding.errors import (
+    ApplicationNotFoundError,
     CaseNotFoundError,
     ReviewInvalidError,
     StepConflictError,
@@ -152,7 +153,7 @@ class ReviewService:
     def _load(self, case_id: str) -> GraphState:
         try:
             state = self._repository.get(self._application_id(case_id))
-        except Exception as exc:  # unknown application means unknown case
+        except ApplicationNotFoundError as exc:
             raise CaseNotFoundError from exc
         if state.review is None:
             raise CaseNotFoundError

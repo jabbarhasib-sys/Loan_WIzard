@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { ApiRequestError, api } from "@/lib/api";
+import { ApiRequestError, api, toApiRequestError } from "@/lib/api";
 import { formatMonths, formatRupees } from "@/lib/format";
 import type { ApplicationView } from "@/lib/generated/ApplicationView";
 import type { SubmitResponse } from "@/lib/generated/SubmitResponse";
 import { EMPLOYMENT_LABELS, FIELD_LABELS } from "@/lib/labels";
 import { APPLICANT_STATUS_TEXT, isEditable } from "@/lib/status";
 
+import { StepOrbit3D } from "./3d/StepOrbit3D";
+import { Tilt3DCard } from "./3d/Tilt3DCard";
 import { DemoNotice } from "./DemoNotice";
 import { ErrorSummary } from "./ErrorSummary";
 
@@ -118,8 +120,8 @@ export function ReviewPanel({ applicationId }: { applicationId: string }) {
       .then((application) => {
         if (!cancelled) setLoad({ phase: "ready", application });
       })
-      .catch((error: ApiRequestError) => {
-        if (!cancelled) setLoad({ phase: "failed", error });
+      .catch((error: unknown) => {
+        if (!cancelled) setLoad({ phase: "failed", error: toApiRequestError(error) });
       });
     return () => {
       cancelled = true;
@@ -138,7 +140,7 @@ export function ReviewPanel({ applicationId }: { applicationId: string }) {
     try {
       setResult(await api.submitApplication(applicationId, { demo_acknowledged: acknowledged }));
     } catch (caught) {
-      setSubmitError(caught as ApiRequestError);
+      setSubmitError(toApiRequestError(caught));
     } finally {
       setSubmitting(false);
     }
@@ -151,7 +153,9 @@ export function ReviewPanel({ applicationId }: { applicationId: string }) {
   return (
     <>
       <DemoNotice text={application.notice} />
-      <h1>{submitted ? "Application submitted" : "Review your application"}</h1>
+      <StepOrbit3D applicationId={applicationId} current="review" />
+      <Tilt3DCard className="glass-panel" intensity={4}>
+        <h1>{submitted ? "Application submitted" : "Review your application"}</h1>
 
       {submitted && (
         <div className="alert alert-success" role="status">
@@ -242,6 +246,7 @@ export function ReviewPanel({ applicationId }: { applicationId: string }) {
           </div>
         </>
       )}
+      </Tilt3DCard>
     </>
   );
 }

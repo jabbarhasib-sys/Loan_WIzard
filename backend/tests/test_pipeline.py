@@ -197,9 +197,18 @@ def test_versions_are_recorded_for_replay(harness):
 def test_timeline_events_in_order(harness):
     app_id = harness.ready()
     harness.onboarding.submit(app_id, ACK)
-    assert harness.events(app_id)[-4:] == [
+    events = harness.events(app_id)
+    assert events[-7:] == [
         "application_submitted",
         "verification_completed",
         "eligibility_evaluated",
+        "risk_scored",
+        "pricing_completed",
+        "offer_proposed",
         "review_case_opened",
     ]
+    state = harness.repository.get(app_id)
+    assert state.risk is not None
+    assert state.pricing is not None
+    assert state.proposed_offer is not None
+    assert state.affordability is not None

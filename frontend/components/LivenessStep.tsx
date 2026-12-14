@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { ApiRequestError, api } from "@/lib/api";
+import { ApiRequestError, api, toApiRequestError } from "@/lib/api";
 import type { LivenessChallengeView } from "@/lib/generated/LivenessChallengeView";
 import type { LivenessOutcome } from "@/lib/generated/LivenessOutcome";
 import { LIVENESS_STEP_LABELS } from "@/lib/labels";
@@ -45,7 +45,7 @@ export function LivenessStep({ applicationId, alreadyPassed, enabled, onChanged 
     try {
       setChallenge(await api.issueLivenessChallenge(applicationId));
     } catch (caught) {
-      setError(caught as ApiRequestError);
+      setError(toApiRequestError(caught));
     } finally {
       setBusy(false);
     }
@@ -64,7 +64,7 @@ export function LivenessStep({ applicationId, alreadyPassed, enabled, onChanged 
       setChallenge(null);
       onChanged();
     } catch (caught) {
-      setError(caught as ApiRequestError);
+      setError(toApiRequestError(caught));
     } finally {
       setBusy(false);
     }

@@ -23,7 +23,9 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
     )
 
-    environment: str = "local"
+    environment: str = (
+        "test" if ("pytest" in sys.modules or "PYTEST_CURRENT_TEST" in os.environ) else "local"
+    )
     database_url: str = "postgresql://loanwizard:loanwizard@localhost:5432/loanwizard"
     redis_url: str = "redis://localhost:6379/0"
     rules_path: Path = _PACKAGE_DIR / "rules" / "policies" / "rules_v1.yaml"
@@ -36,6 +38,14 @@ class Settings(BaseSettings):
     # Admin review. Leave unset to disable every /admin route. Minimum 16 characters.
     admin_token: SecretStr | None = None
 
+    # Auth settings (JWT secrets required in production)
+    jwt_secret: SecretStr | None = None
+    admin_jwt_secret: SecretStr | None = None
+
     @property
     def video_configured(self) -> bool:
         return bool(self.livekit_url and self.livekit_api_key and self.livekit_api_secret)
+
+    @property
+    def auth_configured(self) -> bool:
+        return bool(self.jwt_secret and self.admin_jwt_secret)

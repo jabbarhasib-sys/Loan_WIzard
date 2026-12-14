@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
-import { ApiRequestError, adminApi } from "@/lib/api";
+import { adminApi, toApiRequestError } from "@/lib/api";
 
+import { Tilt3DCard } from "../3d/Tilt3DCard";
 import { useAdmin } from "./AdminProvider";
 
 export function AdminLogin() {
@@ -25,7 +26,7 @@ export function AdminLogin() {
       setToken("");
       router.push("/admin");
     } catch (caught) {
-      const error = caught as ApiRequestError;
+      const error = toApiRequestError(caught);
       if (error.status === 401) setMessage("That token was not accepted.");
       else if (error.status === 404)
         setMessage(
@@ -38,8 +39,9 @@ export function AdminLogin() {
   }
 
   return (
-    <form onSubmit={submit} className="narrow" noValidate>
-      <h1>Reviewer sign-in</h1>
+    <Tilt3DCard className="glass-panel narrow" intensity={6}>
+      <form onSubmit={submit} noValidate>
+        <h1>Reviewer sign-in</h1>
       <p className="lede">
         Demo only. The token is kept in this tab&apos;s memory and is forgotten when you reload.
       </p>
@@ -58,9 +60,10 @@ export function AdminLogin() {
           onChange={(e) => setToken(e.target.value)}
         />
       </div>
-      <button type="submit" className="button" disabled={busy || token === ""}>
-        {busy ? "Checking…" : "Sign in"}
-      </button>
-    </form>
+        <button type="submit" className="button" disabled={busy || token === ""}>
+          {busy ? "Checking…" : "Sign in"}
+        </button>
+      </form>
+    </Tilt3DCard>
   );
 }

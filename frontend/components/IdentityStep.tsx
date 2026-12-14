@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 
-import { ApiRequestError, api } from "@/lib/api";
+import { ApiRequestError, api, toApiRequestError } from "@/lib/api";
 import type { ApplicationView } from "@/lib/generated/ApplicationView";
 import { SCENARIOS } from "@/lib/status";
 
@@ -46,7 +46,7 @@ export function IdentityStep({ applicationId, identity, onChanged }: Props) {
       setEditing(false);
       onChanged();
     } catch (caught) {
-      setError(caught as ApiRequestError);
+      setError(toApiRequestError(caught));
     } finally {
       setBusy(false);
     }

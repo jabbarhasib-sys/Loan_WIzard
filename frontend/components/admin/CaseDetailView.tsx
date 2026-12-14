@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
-import { ApiRequestError, adminApi } from "@/lib/api";
+import { ApiRequestError, adminApi, toApiRequestError } from "@/lib/api";
 import type { CaseDetail } from "@/lib/generated/CaseDetail";
 import type { DecisionRequest } from "@/lib/generated/DecisionRequest";
 
+import { Tilt3DCard } from "../3d/Tilt3DCard";
 import { useAdmin, useRequireAdmin } from "./AdminProvider";
 import { OutcomeBadge, StatusBadge } from "./Badge";
 
@@ -40,7 +41,7 @@ export function CaseDetailView({ caseId }: { caseId: string }) {
     adminApi
       .getCase(token, caseId)
       .then((loaded) => !cancelled && setDetail(loaded))
-      .catch((caught: ApiRequestError) => !cancelled && setLoadError(handleFailure(caught)));
+      .catch((caught: unknown) => !cancelled && setLoadError(handleFailure(toApiRequestError(caught))));
     return () => {
       cancelled = true;
     };
@@ -89,8 +90,9 @@ export function CaseDetailView({ caseId }: { caseId: string }) {
         </div>
       )}
 
-      <section aria-labelledby="h-claims" className="block">
-        <h2 id="h-claims">Claims against verified facts</h2>
+      <Tilt3DCard className="block" intensity={3}>
+        <section aria-labelledby="h-claims">
+          <h2 id="h-claims">Claims against verified facts</h2>
         <div className="table-wrap">
           <table className="table">
             <caption className="visually-hidden">Claimed and verified values</caption>
@@ -119,7 +121,8 @@ export function CaseDetailView({ caseId }: { caseId: string }) {
             </tbody>
           </table>
         </div>
-      </section>
+        </section>
+      </Tilt3DCard>
 
       <section aria-labelledby="h-rules" className="block">
         <h2 id="h-rules">Policy rules</h2>
@@ -272,7 +275,7 @@ function DecisionForm(props: {
       };
       onDecided(await adminApi.decide(token, caseId, body));
     } catch (caught) {
-      const failure = caught as ApiRequestError;
+      const failure = toApiRequestError(caught);
       onFailure(failure);
       setError(failure);
     } finally {
